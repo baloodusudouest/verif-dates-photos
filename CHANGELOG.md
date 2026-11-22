@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.3.1 — 22 novembre 2026 (barre d'onglets collée en bas)
+- **iPhone : barre d'onglets collée au bord bas**, sur toute la largeur, au lieu de la pilule flottante (demande de Julien, 22/11/2026, pour toutes les applis maison ; socle 0.12.1). Le rail des PC ne change pas.
+- **Jamais essayé sur la vraie installation.**
+
 ## 3.3.0 — 18 novembre 2026 (santé des tâches de fond)
 - **`/health` dit l'état des tâches** (module commun `maison.py`, socle 0.9.1) ; les anciens champs (`ok`, `version`, `a_traiter`, `en_cours`) ne changent pas. Nouveaux champs : `version_socle`, `taches`, `copie_base`.
 - Tâches suivies, toutes à la demande (l'outil n'a aucune boucle régulière) : **analyse** (« Tout analyser », « Scanner les nouveaux », et l'analyse qui suit un renommage de dossier), **corrections** (écriture des dates) et **realignement** (vidéos). Une tâche qui plante passe en « erreur » ; elle ne met jamais la tuile de l'Anneau en orange.

@@ -4,6 +4,8 @@ Nom d'appli depuis la 2.0.1 : **Éphéméride**. Noms techniques inchangés (`ve
 
 Fichier à lire en premier dans une nouvelle session, et à mettre à jour à chaque fin de session, dans le même commit que le code.
 
+## État (22/11/2026) — 3.3.1 : barre d'onglets collée en bas sur iPhone (`App.svelte`, classes du socle 0.12.1 : `fixed inset-x-0 bottom-0 … pb-[calc(0.375rem+env(safe-area-inset-bottom))]`, `md:right-auto md:justify-start`). Jamais essayé sur la vraie installation.
+
 ## État (16/11/2026)
 
 - **3.3.0** (18/11/2026, santé des tâches de fond, socle 0.9.0) : `/health` fusionne `maison.sante(...)` (`version_socle`, `taches`, `copie_base` = null : pas de base). Tâches à la demande dans `maison.TACHES` : `analyse` (`analyse.scan_worker`), `corrections` (`actions.apply_worker`), `realignement` (`actions.realign_worker`), déclarées par `main.declarer_taches`. Le registre vit en mémoire : **un seul worker uvicorn** (c'est déjà le cas dans le Dockerfile). Dans les tests, remplacer un nom par `monkeypatch.setattr(app.module_de("NOM"), "NOM", …)`. Jamais essayé sur la vraie installation.
