@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_dates import MDP, app  # noqa: E402,F401 — fixture commune
+from app import maison  # noqa: E402 — 3.4.0
 
 COMMUN = "jeton-commun-essai"
 
@@ -22,7 +23,7 @@ def test_health_porte_la_sante_sans_message_sans_jeton(app, monkeypatch):
     anonyme = TestClient(app.app)
     corps = anonyme.get("/health").json()
     assert corps["ok"] is True and corps["version"] == app.__version__     # rien d'existant ne change
-    assert corps["version_socle"] == "0.9.1"
+    assert corps["version_socle"] == maison.VERSION_SOCLE                    # 3.4.0 : suit le module commun
     assert corps["copie_base"] is None                                     # pas de base SQLite
     noms = {t["nom"]: t for t in corps["taches"]}
     for nom in ("analyse", "corrections", "realignement"):

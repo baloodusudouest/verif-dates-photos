@@ -1,4 +1,5 @@
 """État en mémoire (analyse, corrigées, validées), verrous, fichiers d'état, journal et progression."""
+import logging
 import csv
 import datetime as dt
 import json
@@ -7,6 +8,8 @@ from pathlib import Path
 
 from . import __version__
 from . import reglages as R
+
+log = logging.getLogger("ephemeride")
 
 
 LOCK = threading.Lock()      # état en mémoire (STATE, ITEMS, CORRECTED, VALIDATED)
@@ -124,8 +127,10 @@ def set_progress(**kw):
 def load_validated():
     try:
         VALIDATED.update(json.loads(R.VALIDATED_FILE.read_text(encoding="utf-8")))
-    except Exception:
-        pass
+    except FileNotFoundError:
+        pass                                          # premier démarrage : rien d'enregistré
+    except Exception as ex:                           # 3.4.0 : plus d'erreur avalée en silence
+        log.warning("Fichier des validations illisible (%s : %s) : repris vide", type(ex).__name__, str(ex)[:160])
 
 
 def save_validated():
@@ -137,8 +142,10 @@ def save_validated():
 def load_corrected():
     try:
         CORRECTED.update(json.loads(R.CORRECTED_FILE.read_text(encoding="utf-8")))
-    except Exception:
-        pass
+    except FileNotFoundError:
+        pass                                          # premier démarrage : rien d'enregistré
+    except Exception as ex:                           # 3.4.0 : plus d'erreur avalée en silence
+        log.warning("Fichier des corrections illisible (%s : %s) : repris vide", type(ex).__name__, str(ex)[:160])
 
 
 def save_corrected():
@@ -159,8 +166,10 @@ def load_cache():
         data = json.loads(R.CACHE_FILE.read_text(encoding="utf-8"))
         if data.get("params") == cache_params():
             return data.get("files", {})
-    except Exception:
+    except FileNotFoundError:
         pass
+    except Exception as ex:                           # 3.4.0
+        log.warning("Cache d'analyse illisible (%s) : analyse complète au prochain passage", type(ex).__name__)
     return {}
 
 
@@ -181,8 +190,8 @@ def load_results():
             data = json.loads(R.RESULTS_FILE.read_text(encoding="utf-8"))
             STATE.update(data)
             ITEMS.update({i["id"]: i for i in STATE["items"]})
-        except Exception:
-            pass
+        except Exception as ex:                       # 3.4.0
+            log.warning("Résultats de la dernière analyse illisibles (%s) : relancer l'analyse", type(ex).__name__)
 
 
 def log_correction(item, nd, ok, msg):

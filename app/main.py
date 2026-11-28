@@ -339,6 +339,24 @@ def restaurer(corps: dict = Body(...)):
     return _vue_reglages() | {"restaures": len(diffs)}
 
 
+# ================================================================ fiches « Connexion » (3.4.0, contrat 3, socle 0.11)
+# GET /api/maison/services et POST /api/maison/services/{id}/verifier (session ou ANNEAU_CLE) : écran commun
+# $lib/services/Services.svelte et fiche « État » de l'Anneau. Seul Immich est un service extérieur ; la Pellicule
+# est le dossier de l'appli (carte à part sur l'écran Connexion). « Vérifier » lit le nombre de photos d'Immich,
+# rien d'écrit. L'écriture chez Immich (« relire les métadonnées » après une correction) n'est pas un geste de la fiche.
+
+SERVICES = maison.Services("verif-dates-photos")
+SERVICES.ajouter(
+    "immich", "Immich",
+    lit="La date connue de chaque photo et ses miniatures ; le nombre de photos pour estimer la lecture de l'index "
+        "(clé IMMICH_API_KEY : asset.read, asset.view, asset.statistics).",
+    ecrit="Une demande de relecture des métadonnées des photos corrigées (job « refresh metadata »), rien d'autre.",
+    regle=I.immich_enabled, reglage="IMMICH_URL, IMMICH_API_KEY et IMMICH_ROOT",
+    essai=I.sonder, guide={"note": "Facultatif : sans Immich, l'outil fait ses propres miniatures."})
+# Monté APRÈS la garde (plus haut) : le dernier middleware ajouté passe en premier.
+maison.monter_services(app, SERVICES, lambda r: bool(R.PASSWORD) and sessions().connecte(r.cookies))
+
+
 # ================================================================ interface
 
 @app.get("/{chemin:path}")

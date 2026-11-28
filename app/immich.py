@@ -1,4 +1,5 @@
 """Immich (facultatif) : index des fichiers, relecture des métadonnées, miniatures."""
+import logging
 import io
 import subprocess
 from pathlib import Path
@@ -9,12 +10,14 @@ from PIL import Image, ImageOps
 from . import reglages as R
 from . import etat as E
 
+log = logging.getLogger("ephemeride")
+
 try:
     from pillow_heif import register_heif_opener
 
     register_heif_opener()
-except Exception:
-    pass
+except Exception as ex:                               # 3.4.0 : HEIC illisible sans pillow-heif, dit au démarrage
+    log.warning("pillow-heif absent ou en échec (%s) : pas de miniature HEIC", type(ex).__name__)
 
 
 def immich_headers():
@@ -37,6 +40,25 @@ def immich_asset_count():
         return int(r.json().get("total") or 0) or None
     except Exception:
         return None
+
+
+def sonder() -> tuple[bool, str]:
+    """3.4.0 (fiche « Connexion », contrat 3) : essai léger, rien d'écrit — le nombre de photos et vidéos d'Immich."""
+    if not immich_enabled():
+        return False, "Pas relié (IMMICH_URL, IMMICH_API_KEY, IMMICH_ROOT)."
+    try:
+        r = requests.get(f"{R.IMMICH_URL}/api/assets/statistics", headers=immich_headers(), timeout=15)
+    except requests.RequestException as ex:
+        return False, f"Pas de réponse ({type(ex).__name__})."
+    if r.status_code in (401, 403):
+        return False, "Clé refusée par Immich (permission asset.statistics ?)."
+    if r.status_code >= 400:
+        return False, f"Immich a répondu {r.status_code}."
+    try:
+        total = int(r.json().get("total") or 0)
+    except ValueError:
+        return False, "Réponse illisible."
+    return True, f"Répond : {total} photos et vidéos."
 
 
 def immich_index(meta=None):
@@ -103,8 +125,8 @@ def make_thumb(item, cache: Path):
             r.raise_for_status()
             save_thumb(Image.open(io.BytesIO(r.content)), cache)
             return
-        except Exception:
-            pass
+        except Exception as ex:                       # 3.4.0 : on retombe sur la miniature faite ici
+            log.warning("Miniature d'Immich indisponible (%s) : faite sur place", type(ex).__name__)
     try:
         if ext in R.VIDEO_EXT:
             for ss in ("1", "0"):
@@ -121,5 +143,5 @@ def make_thumb(item, cache: Path):
                     return
         else:
             save_thumb(Image.open(path), cache)
-    except Exception:
-        pass
+    except Exception as ex:                           # 3.4.0 : pas de miniature, la ligne reste affichée
+        log.warning("Miniature impossible pour %s (%s)", path.name, type(ex).__name__)

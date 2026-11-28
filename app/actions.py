@@ -2,6 +2,7 @@
 
 3.0.0 : ce qui était dans les adresses Flask est ici, à l'identique, pour que l'API FastAPI
 n'ait plus qu'à appeler ces fonctions."""
+import logging
 import csv
 import datetime as dt
 import json
@@ -18,6 +19,8 @@ from . import exif as X
 from . import immich as I
 from . import analyse as A
 from . import maison
+
+log = logging.getLogger("ephemeride")
 
 # 3.3.0 : tâches à la demande suivies dans /health (maison.TACHES, socle 0.9.0)
 TACHE_CORRECTIONS = "corrections"
@@ -112,8 +115,10 @@ def realign_worker(paths):
     faits = []
     try:
         faits = json.loads(R.REALIGNED_FILE.read_text(encoding="utf-8"))
-    except Exception:
+    except FileNotFoundError:
         pass
+    except Exception as ex:                           # 3.4.0
+        log.warning("Liste des réalignements illisible (%s) : reprise vide", type(ex).__name__)
     ok_n, ko = 0, []
     try:
         with maison.TACHES.tour(TACHE_REALIGNEMENT):
