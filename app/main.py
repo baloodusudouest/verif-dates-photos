@@ -359,8 +359,15 @@ maison.monter_services(app, SERVICES, lambda r: bool(R.PASSWORD) and sessions().
 
 # ================================================================ interface
 
+PREFIXES_MACHINE = ("api", "ha", "externe")   # socle 0.12.5 : adresses lues par des programmes, jamais la page d'accueil
+
+
 @app.get("/{chemin:path}")
 def interface(chemin: str):
+    # socle 0.12.5 : une adresse de programme inconnue répond 404 en JSON. Avant, elle recevait index.html en 200 :
+    # l'écran n'arrivait pas à lire le JSON et restait sur « Lecture… » (audit du 12/12/2026).
+    if chemin.split("/", 1)[0] in PREFIXES_MACHINE:
+        raise HTTPException(404, "Adresse inconnue.")
     if chemin in ICONES and (ICI / chemin).is_file():
         return FileResponse(ICI / chemin, media_type=ICONES[chemin], headers={"Cache-Control": "public, max-age=86400"})
     fichier = (STATIQUE / chemin).resolve() if chemin else None

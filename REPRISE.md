@@ -4,6 +4,8 @@ Nom d'appli depuis la 2.0.1 : **Éphéméride**. Noms techniques inchangés (`ve
 
 Fichier à lire en premier dans une nouvelle session, et à mettre à jour à chaque fin de session, dans le même commit que le code.
 
+> **3.4.1 (12 décembre 2026)** : garde du socle 0.12.5, une adresse `/api`, `/ha`, `/externe` inconnue répond 404 (audit « 20 signes »). Jamais essayé sur la vraie installation.
+
 ## État (28/11/2026) — 3.4.0 : `maison.py` du socle 0.11.1, fiche Immich (contrat 3) dans l'écran Connexion commun, `immich.sonder` ; erreurs journalisées (`etat.py`, `actions.py`, `immich.py`) ; Pillow figé. Jamais essayé sur la vraie installation.
 
 ## État (23/11/2026) — 3.3.2 : listes déroulantes lisibles en sombre (`frontend/src/app.css`, bloc « Listes déroulantes (socle 0.12.2) » : `select option, select optgroup` aux couleurs `--popover`). Jamais essayé sur la vraie installation.

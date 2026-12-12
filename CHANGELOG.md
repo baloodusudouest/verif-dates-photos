@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 3.4.1 — 12 décembre 2026 (adresses de programme inconnues : 404)
+- **Garde du socle 0.12.5** (audit « 20 signes » du 12/12/2026) : `/api/…`, `/ha/…` ou `/externe/…` inconnue répond 404 en JSON « Adresse inconnue. » au lieu de la page d'accueil en 200 (l'écran restait sur « Lecture… »). Test `tests/test_adresses_inconnues.py`. **Jamais essayé sur la vraie installation.**
+
 ## 3.4.0 — 28 novembre 2026 (fiches Connexion du socle 0.11, plus d'erreur avalée)
 - **Socle 0.11 (contrat 3)** : `app/maison.py` passe du contrat 0.9.0 à celui du socle 0.11.1 (copie signée, `tools/diffuser_maison.py` du socle) ; écran « Connexion » commun (`$lib/services/Services.svelte`, `FicheService.svelte`, copies signées) avec la fiche **Immich** (ce qui est lu, ce qui est écrit, « Vérifier » : nombre de photos d'Immich, rien d'écrit) ; routes `GET /api/maison/services` et `POST /api/maison/services/immich/verifier` (session ou `ANNEAU_CLE`), donc la fiche « État » de l'Anneau. La carte de la Pellicule reste sous la fiche (ce n'est pas un service).
 - **Plus d'erreur avalée en silence** (revue du 28/11/2026) : fichiers d'état illisibles (validations, corrections, cache, résultats, réalignements), miniature d'Immich ou locale impossible, pillow-heif absent → une ligne de journal ; un fichier absent au premier démarrage reste normal (rien d'écrit).
