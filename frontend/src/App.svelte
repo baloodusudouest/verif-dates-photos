@@ -27,7 +27,7 @@
   let page = $state(lirePage())
 
   function lirePage() {
-    const p = location.hash.replace(/^#\/?/, '')
+    const p = location.hash.replace(/^#\/?/, '').split('?')[0]   // contrat 4 : « #/a-traiter?tuile=… »
     return onglets.some((o) => o.page === p) ? p : 'a-traiter'
   }
 

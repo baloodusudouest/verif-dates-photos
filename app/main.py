@@ -356,6 +356,20 @@ SERVICES.ajouter(
 # Monté APRÈS la garde (plus haut) : le dernier middleware ajouté passe en premier.
 maison.monter_services(app, SERVICES, lambda r: bool(R.PASSWORD) and sessions().connecte(r.cookies))
 
+# 3.5.0, contrat 4 : les tuiles « À traiter » lues par l'Anneau (même calcul que l'écran : actions.tuiles_a_traiter).
+A_TRAITER = maison.monter_a_traiter(app, C.tuiles_a_traiter, lambda r: bool(R.PASSWORD) and sessions().connecte(r.cookies),
+                                    lien="#/a-traiter")
+E.APRES_TACHE = A_TRAITER.oublier          # fin d'une analyse, de corrections ou d'un réalignement
+
+
+@app.middleware("http")
+async def _oublier_apres_geste(request: Request, appel):
+    """Tout geste d'écriture sous /api (analyse, corriger, valider, renommer, réglages, restaurer…) : l'Anneau relit."""
+    reponse = await appel(request)
+    if request.method in ("POST", "PUT", "DELETE") and request.url.path.startswith("/api/"):
+        A_TRAITER.oublier()
+    return reponse
+
 
 # ================================================================ interface
 

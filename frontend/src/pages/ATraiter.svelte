@@ -6,6 +6,7 @@
   import { Button } from '$lib/components/ui/button/index.js'
   import Progression from '$lib/components/Progression.svelte'
   import Dossier from '$lib/components/Dossier.svelte'
+  import AllerALaTuile from '$lib/services/AllerALaTuile.svelte'
 
   const FILTRES = ['tous', 'écart', 'sans date', 'à trancher', 'incoherent', 'extension', 'abîmé']
   let filtre = $state(lireFiltre())
@@ -21,6 +22,11 @@
     try { localStorage.setItem('verif-filtre', f) } catch { /* navigateur privé */ }
   }
 
+  // Contrat 4 : « #/a-traiter?tuile=<id> » (lien de l'Anneau) ouvre aussi le filtre de cette tuile.
+  const tuileVoulue = new URLSearchParams(location.hash.split('?')[1] || '').get('tuile')
+  const filtreDe = { ecart: 'écart', 'sans-date': 'sans date', 'a-trancher': 'à trancher', extension: 'extension', abime: 'abîmé' }
+  if (filtreDe[tuileVoulue]) choisirFiltre(filtreDe[tuileVoulue])
+
   const e = $derived(ecran.etat)
   const toutes = $derived(e.dossiers.flatMap((d) => d.photos))
   const vues = $derived(
@@ -29,13 +35,13 @@
       .filter((x) => x.visibles.length),
   )
   const tuiles = $derived([
-    { f: 'tous', nom: 'Tout', n: e.a_traiter },
-    { f: 'écart', nom: 'Écarts de date', n: e.compte['écart'] },
-    { f: 'sans date', nom: 'Sans date', n: e.compte['sans date'] },
-    { f: 'à trancher', nom: 'À trancher (nom ≠ dossier)', n: e.compte['à trancher'] },
-    { f: 'incoherent', nom: 'Hors période des voisines', n: toutes.filter((p) => correspond(p, 'incoherent', ecran.choix, e.tolerance)).length },
-    { f: 'extension', nom: 'Extension incorrecte', n: toutes.filter((p) => p.vrai_ext).length },
-    { f: 'abîmé', nom: 'Fichiers abîmés', n: e.compte['abîmé'] },
+    { f: 'tous', id: 'tout', nom: 'Tout', n: e.a_traiter },
+    { f: 'écart', id: 'ecart', nom: 'Écarts de date', n: e.compte['écart'] },
+    { f: 'sans date', id: 'sans-date', nom: 'Sans date', n: e.compte['sans date'] },
+    { f: 'à trancher', id: 'a-trancher', nom: 'À trancher (nom ≠ dossier)', n: e.compte['à trancher'] },
+    { f: 'incoherent', id: 'hors-periode', nom: 'Hors période des voisines', n: toutes.filter((p) => correspond(p, 'incoherent', ecran.choix, e.tolerance)).length },
+    { f: 'extension', id: 'extension', nom: 'Extension incorrecte', n: toutes.filter((p) => p.vrai_ext).length },
+    { f: 'abîmé', id: 'abime', nom: 'Fichiers abîmés', n: e.compte['abîmé'] },
   ])
 
   function cocher(v) {
@@ -74,7 +80,7 @@
   {#if e.a_traiter || e.nb_corrigees}
     <div id="tuiles" class="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7" role="group" aria-label="Motifs à traiter">
       {#each tuiles as t}
-        <button type="button" aria-pressed={filtre === t.f} onclick={() => choisirFiltre(t.f)}
+        <button type="button" id={t.id} aria-pressed={filtre === t.f} onclick={() => choisirFiltre(t.f)}
           class={['tuile grid gap-0.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary/14',
                   t.n || t.f === 'tous' ? 'bg-card' : 'bg-transparent']}>
           <span class={['chiffre text-2xl', !t.n && t.f !== 'tous' && 'text-muted-foreground']}>{t.n}</span>
@@ -100,6 +106,8 @@
     </p>
   {/if}
 </header>
+
+<AllerALaTuile pret={!!e} />
 
 <Progression />
 

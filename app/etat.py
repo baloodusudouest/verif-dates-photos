@@ -119,9 +119,15 @@ def step_estimate(key, seconds):
                 st["estimate"] = None if seconds is None else int(seconds)
 
 
+# 3.5.0 (contrat 4) : branché par main.py sur `A_TRAITER.oublier` ; appelé quand une tâche de fond se termine.
+APRES_TACHE = None
+
+
 def set_progress(**kw):
     with LOCK:
         STATE.update(**kw)
+    if kw.get("running") is False and APRES_TACHE:          # fin d'une analyse, de corrections, d'un réalignement
+        APRES_TACHE()
 
 
 def load_validated():

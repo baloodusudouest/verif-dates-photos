@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 3.5.0 — 13 décembre 2026 (contrat 4 : nombres « À traiter » lus par l'Anneau ; maison.py 0.12.0)
+- **`app/maison.py` 0.12.0** (socle 0.14.0, copie signée) : `GET /api/maison/a-traiter` (session de l'appli ou `ANNEAU_CLE`, jamais le jeton commun). Tuiles publiées, avec le même calcul que l'écran (`actions.compter` / `actions.tuiles_a_traiter`) : « Écarts de date », « Sans date », « À trancher (nom ≠ dossier) », « Extension incorrecte », « Fichiers abîmés ». Non publiées : « Tout » (somme) et « Hors période des voisines » (dépend des dates choisies dans le navigateur).
+- Écran « À traiter » : chaque tuile porte un `id` (`ecart`, `sans-date`, `a-trancher`, `extension`, `abime`) ; `AllerALaTuile` défile jusqu'à elle ; `#/a-traiter?tuile=<id>` ouvre aussi le filtre de la tuile ; le routeur ignore ce qui suit « ? ».
+- L'Anneau relit tout de suite après un geste d'écriture sous `/api/` (analyse, correction, validation, renommage, réglages, restauration) et à la fin d'une tâche de fond (`etat.APRES_TACHE`).
+- Tests : `tests/test_a_traiter.py` (4) ; test d'écran `test_40_lien_de_l_anneau_ouvre_la_tuile`. **Jamais essayé sur la vraie installation.**
+
 ## 3.4.1 — 12 décembre 2026 (adresses de programme inconnues : 404)
 - **Garde du socle 0.12.5** (audit « 20 signes » du 12/12/2026) : `/api/…`, `/ha/…` ou `/externe/…` inconnue répond 404 en JSON « Adresse inconnue. » au lieu de la page d'accueil en 200 (l'écran restait sur « Lecture… »). Test `tests/test_adresses_inconnues.py`. **Jamais essayé sur la vraie installation.**
 

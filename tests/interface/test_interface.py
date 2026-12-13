@@ -147,3 +147,14 @@ def test_32_reglages_et_restaurer(page):
     assert "1 réglage(s) restauré(s)" in restaurer.get_by_role("status").inner_text()
     assert champ.input_value() == "2"
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+
+def test_40_lien_de_l_anneau_ouvre_la_tuile(page):
+    """3.5.0 (contrat 4) : « #/a-traiter?tuile=<id> » ouvre l'écran « À traiter » et la tuile existe."""
+    page.goto(page.url.split("#")[0] + "#/a-traiter?tuile=sans-date")
+    page.reload()
+    page.wait_for_selector("#tuiles")
+    assert page.locator("nav.rail a[aria-current='page']").get_attribute("aria-label") == "À traiter"
+    for ident in ("ecart", "sans-date", "a-trancher", "extension", "abime"):
+        assert page.locator(f"#tuiles #{ident}").count() == 1
+    assert page.locator("#sans-date").get_attribute("aria-pressed") == "true"          # le filtre de la tuile s'ouvre

@@ -351,6 +351,32 @@ def _carte(it):
     return c
 
 
+def compter(pending):
+    """Photos à traiter par motif (écran « À traiter » ET tuiles lues par l'Anneau : un seul calcul)."""
+    return {k: sum(1 for it in pending if it["status"] == k) for k in ("écart", "sans date", "à trancher", "abîmé")}
+
+
+# 3.5.0 (contrat 4) : id court (le même que l'id du DOM de l'écran) → motif et libellé de la tuile
+TUILES_A_TRAITER = (
+    ("ecart", "écart", "Écarts de date"),
+    ("sans-date", "sans date", "Sans date"),
+    ("a-trancher", "à trancher", "À trancher (nom ≠ dossier)"),
+    ("extension", None, "Extension incorrecte"),
+    ("abime", "abîmé", "Fichiers abîmés"),
+)
+
+
+def tuiles_a_traiter():
+    """Une entrée par tuile de l'écran qui attend une décision (le « Tout » et « Hors période » dépendent des choix
+    faits dans le navigateur : non publiés). Mêmes photos à traiter et mêmes motifs que `etat_complet`."""
+    with E.LOCK:
+        pending = [it for it in E.STATE["items"] if not (it.get("result") or {}).get("ok")]
+    compte = compter(pending)
+    nombres = {"extension": sum(1 for it in pending if it.get("vrai_ext"))}
+    return [{"id": i, "nom": nom, "nombre": nombres[i] if motif is None else compte[motif]}
+            for i, motif, nom in TUILES_A_TRAITER]
+
+
 def etat_complet():
     """Tout ce que montre l'écran : photos à traiter par dossier, corrigées, compteurs, réglages."""
     with E.LOCK:
@@ -369,7 +395,7 @@ def etat_complet():
             {k: r.get(k) for k in ("id", "name", "kind", "avant", "apres", "quand")}
             | {"note": (r.get("note") or "").split(", relu")[0]})
     folders = state.get("folders") or {}
-    compte = {k: sum(1 for it in pending if it["status"] == k) for k in ("écart", "sans date", "à trancher", "abîmé")}
+    compte = compter(pending)
     return {
         "running": bool(state.get("running")), "kind": state.get("kind") or "",
         "scanned_at": state.get("scanned_at"), "stats": state.get("stats") or {},
