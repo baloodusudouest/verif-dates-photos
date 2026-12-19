@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 3.6.0 — 19 décembre 2026 (listes repliables)
+
+- Choix de Julien (19/12/2026) : toute liste vit dans un bloc qu'on peut replier (socle 0.15.0, composant `Repliable`,
+  `frontend/src/lib/components/Repliable.svelte`) : ouverte au départ jusqu'à 5 éléments, repliée au-delà, sans mémoire de
+  l'état.
+- Listes passées dans `Repliable` (écran › liste) : Corrigées › un bloc par dossier (photos corrigées) ; Réglages ›
+  Restaurer › Différences.
+- Laissées telles quelles : À traiter (tuiles ; dossiers de la Pellicule, déjà repliables à la main et liste principale
+  de l'écran), étapes de progression, fiches communes de Connexion (copie du socle), messages de l'analyse.
+- Test : `test_350_liste_de_plus_de_cinq_elements_repliee_puis_ouverte` (PC et téléphone ; état simulé par le navigateur :
+  un dossier de 7 photos replié au départ, s'ouvre au clic, rien gardé après rechargement ; un dossier de 2 reste ouvert).
+
 ## 3.5.0 — 13 décembre 2026 (contrat 4 : nombres « À traiter » lus par l'Anneau ; maison.py 0.12.0)
 - **`app/maison.py` 0.12.0** (socle 0.14.0, copie signée) : `GET /api/maison/a-traiter` (session de l'appli ou `ANNEAU_CLE`, jamais le jeton commun). Tuiles publiées, avec le même calcul que l'écran (`actions.compter` / `actions.tuiles_a_traiter`) : « Écarts de date », « Sans date », « À trancher (nom ≠ dossier) », « Extension incorrecte », « Fichiers abîmés ». Non publiées : « Tout » (somme) et « Hors période des voisines » (dépend des dates choisies dans le navigateur).
 - Écran « À traiter » : chaque tuile porte un `id` (`ecart`, `sans-date`, `a-trancher`, `extension`, `abime`) ; `AllerALaTuile` défile jusqu'à elle ; `#/a-traiter?tuile=<id>` ouvre aussi le filtre de la tuile ; le routeur ignore ce qui suit « ? ».

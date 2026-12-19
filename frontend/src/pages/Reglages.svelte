@@ -8,6 +8,7 @@
   import { ecran } from '$lib/etat.svelte.js'
   import { api, ErreurApi } from '$lib/api.js'
   import { Button } from '$lib/components/ui/button/index.js'
+  import Repliable from '$lib/components/Repliable.svelte'
   let { version, deconnecter } = $props()
   const e = $derived(ecran.etat)
 
@@ -139,11 +140,13 @@
     </label>
     {#if apercu}
       {#if apercu.differences.length}
-        <ul class="mt-3 grid gap-1 text-sm">
-          {#each apercu.differences as d (d.cle)}
-            <li class="break-words"><span class="text-muted-foreground">{NOMS[d.cle] || d.cle} :</span> {montrer(d.actuel)} → <strong>{montrer(d.sauve)}</strong></li>
-          {/each}
-        </ul>
+        <Repliable class="mt-3" titre="Différences" nombre={apercu.differences.length}>
+          <ul class="grid gap-1 text-sm">
+            {#each apercu.differences as d (d.cle)}
+              <li class="break-words"><span class="text-muted-foreground">{NOMS[d.cle] || d.cle} :</span> {montrer(d.actuel)} → <strong>{montrer(d.sauve)}</strong></li>
+            {/each}
+          </ul>
+        </Repliable>
         <Button class="mt-3" onclick={restaurer}>Restaurer</Button>
       {:else}
         <p class="mt-3 text-sm text-muted-foreground">Rien à restaurer : les réglages sont déjà ceux de cette sauvegarde.</p>

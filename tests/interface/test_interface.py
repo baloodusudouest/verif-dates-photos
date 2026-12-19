@@ -158,3 +158,39 @@ def test_40_lien_de_l_anneau_ouvre_la_tuile(page):
     for ident in ("ecart", "sans-date", "a-trancher", "extension", "abime"):
         assert page.locator(f"#tuiles #{ident}").count() == 1
     assert page.locator("#sans-date").get_attribute("aria-pressed") == "true"          # le filtre de la tuile s'ouvre
+
+
+def test_350_liste_de_plus_de_cinq_elements_repliee_puis_ouverte(page):
+    """3.6.0 : Corrigées : un dossier de 7 photos corrigées (état simulé par le navigateur) est replié au départ, avec son
+    nombre ; un clic sur l'en-tête l'ouvre, un second le referme ; rien n'est gardé après un rechargement. Un dossier de
+    2 photos reste ouvert."""
+    def etat_simule(route):
+        rep = route.fetch()
+        e = rep.json()
+        photo = lambda i: {"id": f"essai{i}", "name": f"IMG_{i}.jpg", "kind": "photo", "quand": "19/12/2026", "avant": "2020-01-01",
+                           "apres": "2019-07-14", "note": ""}
+        e["corrigees"] = [{"nom": "2019/Grand dossier", "photos": [photo(i) for i in range(7)]},
+                          {"nom": "2018/Petit dossier", "photos": [photo(i) for i in range(10, 12)]}]
+        route.fulfill(response=rep, json=e)
+    page.route("**/api/etat", etat_simule)
+    page.reload()
+    page.wait_for_selector("nav.rail")
+    page.locator("nav.rail a[aria-label='Corrigées']").click()
+    page.get_by_role("heading", name="Corrigées").wait_for()
+    grand = page.locator("details[data-repliable]", has=page.locator("summary", has_text="Grand dossier"))
+    petit = page.locator("details[data-repliable]", has=page.locator("summary", has_text="Petit dossier"))
+    grand.wait_for()
+    assert grand.locator("summary [aria-label$='éléments']").inner_text() == "7"
+    assert not grand.evaluate("e => e.open") and not grand.locator(".card").first.is_visible()
+    assert petit.evaluate("e => e.open") and petit.locator(".card").first.is_visible()   # 2 éléments : ouvert au départ
+    grand.locator("summary").click()
+    assert grand.evaluate("e => e.open") and grand.locator(".card").first.is_visible()
+    grand.locator("summary").click()
+    assert not grand.evaluate("e => e.open")
+    grand.locator("summary").click()
+    page.reload()                                                                        # aucune mémoire de l'état
+    grand = page.locator("details[data-repliable]", has=page.locator("summary", has_text="Grand dossier"))
+    grand.wait_for()
+    assert not grand.evaluate("e => e.open")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    page.unroute("**/api/etat")

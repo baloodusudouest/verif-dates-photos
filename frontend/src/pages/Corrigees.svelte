@@ -1,6 +1,7 @@
 <script>
   // « Corrigées » : ce qui a été écrit (ou validé tel quel), avec l'avant et l'après.
   import { ecran } from '$lib/etat.svelte.js'
+  import Repliable from '$lib/components/Repliable.svelte'
   const e = $derived(ecran.etat)
 </script>
 
@@ -14,10 +15,7 @@
     <p class="rounded-xl border bg-card px-4 py-2.5 text-muted-foreground">Aucune photo corrigée pour l'instant.</p>
   {/if}
   {#each e.corrigees as d (d.nom)}
-    <div class="mt-6 mb-2 flex flex-wrap items-baseline gap-2.5">
-      <h2 class="text-[15px] font-semibold">{d.nom}</h2>
-      <span class="text-sm text-muted-foreground">{d.photos.length} corrigée(s)</span>
-    </div>
+    <Repliable class="mt-6" titre={d.nom} sousTitre={d.photos.length + ' corrigée(s)'} nombre={d.photos.length}>
     <div class="grid grid-cols-[repeat(auto-fill,minmax(min(230px,100%),1fr))] gap-3">
       {#each d.photos as r (r.id)}
         <article class="card flex flex-col overflow-hidden rounded-2xl border bg-card opacity-90">
@@ -32,5 +30,6 @@
         </article>
       {/each}
     </div>
+    </Repliable>
   {/each}
 </section>
